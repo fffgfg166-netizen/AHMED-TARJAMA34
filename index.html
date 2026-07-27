@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AHMED TARJAMA</title>
+    
+    <!-- PWA Setup Meta Tags -->
+    <meta name="theme-color" content="#0d0000">
+    <meta name="description" content="تطبيق AHMED TARJAMA للترجمة الفورية بالصوت والكتابة">
+    <link rel="apple-touch-icon" href="https://img.icons8.com/emoji/192/devil-emoji.png">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #080000;
+            --card-bg: #120303;
+            --accent-red: #ff003c;
+            --dark-red: #800000;
+            --glow-red: rgba(255, 0, 60, 0.6);
+            --text-color: #e6e6e6;
+            --border-color: #330000;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            background-image: radial-gradient(circle at center, #2b0000 0%, #080000 70%);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+
+        header h1 {
+            color: var(--accent-red);
+            font-size: 2.2rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-shadow: 0 0 15px var(--glow-red), 0 0 30px var(--dark-red);
+        }
+
+        header p {
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        /* Translation Cards */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.8), inset 0 0 10px rgba(255, 0, 60, 0.1);
+            position: relative;
+            transition: border-color 0.3s;
+        }
+
+        .card:focus-within {
+            border-color: var(--accent-red);
+            box-shadow: 0 0 15px var(--glow-red);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        select {
+            background: #1a0505;
+            color: var(--accent-red);
+            border: 1px solid var(--dark-red);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            outline: none;
+            cursor: pointer;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 1.1rem;
+            resize: none;
+            outline: none;
+        }
+
+        textarea::placeholder {
+            color: #555;
+        }
+
+        /* Action Buttons Inside Card */
+        .card-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        .btn-icon {
+            background: #1a0505;
+            border: 1px solid var(--dark-red);
+            color: var(--accent-red);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-icon:active {
+            transform: scale(0.9);
+            background: var(--accent-red);
+            color: #000;
+            box-shadow: 0 0 15px var(--glow-red);
+        }
+
+        .btn-icon.recording {
+            animation: pulse 1s infinite alternate;
+            background: var(--accent-red);
+            color: #fff;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 5px var(--accent-red); }
+            100% { box-shadow: 0 0 20px var(--accent-red), 0 0 30px #ff0000; }
+        }
+
+        /* Translate Main Button */
+        .btn-translate {
+            background: linear-gradient(135deg, #800000 0%, #ff003c 100%);
+            color: #fff;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 0, 60, 0.4);
+            transition: all 0.2s;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .btn-translate:active {
+            transform: scale(0.98);
+            box-shadow: 0 2px 8px rgba(255, 0, 60, 0.8);
+        }
+
+        /* Install PWA Banner */
+        #pwa-install-btn {
+            display: none;
+            background: #1a0505;
+            border: 1px solid var(--accent-red);
+            color: #fff;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 0 10px var(--glow-red);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- PWA Install Button -->
+        <div id="pwa-install-btn">⚡ تثبيت تطبيق AHMED TARJAMA على الهاتف</div>
+
+        <header>
+            <h1>AHMED TARJAMA</h1>
+            <p>ترجمة صوتية ونصية فورية لجميع اللغات</p>
+        </header>
+
+        <!-- Source Text Card -->
+        <div class="card">
+            <div class="card-header">
+                <label>من:</label>
+                <select id="source-lang">
+                    <option value="ar-SA">العربية</option>
+                    <option value="en-US">الإنجليزي (English)</option>
+                    <option value="fr-FR">الفرنسية (Français)</option>
+                    <option value="de-DE">الألمانية (Deutsch)</option>
+                    <option value="es-ES">الإسبانية (Español)</option>
+                    <option value="ru-RU">الروسية (Русский)</option>
+                    <option value="zh-CN">الصينية (中文)</option>
+                    <option value="it-IT">الإيطالية (Italiano)</option>
+                </select>
+            </div>
+            <textarea id="source-text" placeholder="اكتب النص هنا أو اضغط على الميكروفون للتحدث..."></textarea>
+            <div class="card-actions">
+                <button class="btn-icon" id="mic-btn" title="تحدث">🎙️</button>
+                <button class="btn-icon" id="speak-source-btn" title="استمع">🔊</button>
+            </div>
+        </div>
+
+        <!-- Translate Button -->
+        <button class="btn-translate" id="translate-btn">تــرجــم الآن 🔥</button>
+
+        <!-- Target Text Card -->
+        <div class="card">
+            <div class="card-header">
+                <label>إلى:</label>
+                <select id="target-lang">
+                    <option value="en-US">الإنجليزي (English)</option>
+                    <option value="ar-SA">العربية</option>
+                    <option value="fr-FR">الفرنسية (Français)</option>
+                    <option value="de-DE">الألمانية (Deutsch)</option>
+                    <option value="es-ES">الإسبانية (Español)</option>
+                    <option value="ru-RU">الروسية (Русский)</option>
+                    <option value="zh-CN">الصينية (中文)</option>
+                    <option value="it-IT">الإيطالية (Italiano)</option>
+                </select>
+            </div>
+            <textarea id="target-text" readonly placeholder="ستظهر الترجمة هنا..."></textarea>
+            <div class="card-actions">
+                <button class="btn-icon" id="speak-target-btn" title="استمع للترجمة">🔊</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const sourceText = document.getElementById('source-text');
+        const targetText = document.getElementById('target-text');
+        const sourceLang = document.getElementById('source-lang');
+        const targetLang = document.getElementById('target-lang');
+        const translateBtn = document.getElementById('translate-btn');
+        const micBtn = document.getElementById('mic-btn');
+        const speakSourceBtn = document.getElementById('speak-source-btn');
+        const speakTargetBtn = document.getElementById('speak-target-btn');
+
+        // 1. Translation Functionality (MyMemory API)
+        translateBtn.addEventListener('click', async () => {
+            const text = sourceText.value.trim();
+            if (!text) return;
+
+            targetText.placeholder = "جاري الترجمة...";
+            
+            const langPair = `${sourceLang.value.split('-')[0]}|${targetLang.value.split('-')[0]}`;
+            const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${langPair}`;
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                if (data.responseData) {
+                    targetText.value = data.responseData.translatedText;
+                } else {
+                    targetText.value = "حدث خطأ في الترجمة، حاول لاحقاً.";
+                }
+            } catch (error) {
+                targetText.value = "تعذر الاتصال بخدمة الترجمة.";
+            }
+        });
+
+        // 2. Text-to-Speech (الاستماع)
+        function speak(text, lang) {
+            if (!text) return;
+            window.speechSynthesis.cancel(); // Stop previous speech
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = lang;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        speakSourceBtn.addEventListener('click', () => speak(sourceText.value, sourceLang.value));
+        speakTargetBtn.addEventListener('click', () => speak(targetText.value, targetLang.value));
+
+        // 3. Speech-to-Text (التحدث)
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        if (SpeechRecognition) {
+            const recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+
+            micBtn.addEventListener('click', () => {
+                recognition.lang = sourceLang.value;
+                recognition.start();
+                micBtn.classList.add('recording');
+            });
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                sourceText.value = transcript;
+                micBtn.classList.remove('recording');
+                translateBtn.click(); // Auto translate after speech
+            };
+
+            recognition.onerror = () => micBtn.classList.remove('recording');
+            recognition.onend = () => micBtn.classList.remove('recording');
+        } else {
+            micBtn.style.display = 'none'; // Browser doesn't support Web Speech API
+        }
+
+        // 4. Dynamic PWA Web Manifest & Service Worker Registration
+        const manifestData = {
+            "name": "AHMED TARJAMA",
+            "short_name": "AHMED TARJAMA",
+            "start_url": ".",
+            "display": "standalone",
+            "background_color": "#080000",
+            "theme_color": "#0d0000",
+            "icons": [
+                {
+                    "src": "https://img.icons8.com/emoji/192/devil-emoji.png",
+                    "sizes": "192x192",
+                    "type": "image/png"
+                },
+                {
+                    "src": "https://img.icons8.com/emoji/512/devil-emoji.png",
+                    "sizes": "512x512",
+                    "type": "image/png"
+                }
+            ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestData)], {type: 'application/json'});
+        const manifestURL = URL.createObjectURL(manifestBlob);
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = manifestURL;
+        document.head.appendChild(manifestLink);
+
+        // Register Service Worker dynamically
+        if ('serviceWorker' in navigator) {
+            const swCode = `
+                self.addEventListener('install', e => e.waitUntil(self.skipWaiting()));
+                self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+                self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => new Response("Offline"))));
+            `;
+            const swBlob = new Blob([swCode], {type: 'text/javascript'});
+            const swURL = URL.createObjectURL(swBlob);
+            navigator.serviceWorker.register(swURL).catch(console.error);
+        }
+
+        // Handle PWA Install Prompt
+        let deferredPrompt;
+        const installBtn = document.getElementById('pwa-install-btn');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBtn.style.display = 'block';
+        });
+
+        installBtn.addEventListener('click', () => {
+            installBtn.style.display = 'none';
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then(() => {
+                    deferredPrompt = null;
+                });
+            }
+        });
+    </script>
+</body>
+</html>
